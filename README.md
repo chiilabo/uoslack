@@ -24,7 +24,7 @@ Looks good. I'll add the setup instructions.
 
 ### From the ZIP or a standalone file
 
-1. Download the ZIP and extract `uoslack.el`, or download `uoslack.el` directly from the [download page](https://app.chiilabo.jp/app-slack/#downloads). If you download the standalone file, get [manifest.yaml](manifest.yaml) separately for the Slack app setup.
+1. Download the ZIP and extract `uoslack.el`, or download `uoslack.el` directly from the [download page](https://app.chiilabo.jp/uoslack/#downloads). If you download the standalone file, get [manifest.yaml](manifest.yaml) separately for the Slack app setup.
 2. Put `uoslack.el` in the `lisp/` subdirectory of `user-emacs-directory`, for example `~/.emacs.d/lisp/uoslack.el`. Create the `lisp/` directory if needed. To see which directory your Emacs uses, evaluate `M-: user-emacs-directory RET`.
 3. Add these lines to your `init.el`. Restart Emacs, or evaluate the two lines to load the package in your current session.
 
