@@ -1,7 +1,7 @@
 ;;; app-slack.el --- Slack Web API connection -*- lexical-binding: t; -*-
 
 ;; Package-Requires: ((emacs "30.2"))
-;; Version: 0.1.0
+;; Version: 0.1.1
 ;; SPDX-License-Identifier: MIT
 
 ;;; Commentary:
@@ -43,18 +43,23 @@
   :group 'app-slack)
 
 (defface app-slack-message-date
-  '((t :inherit font-lock-keyword-face :weight bold))
+  '((t :inherit font-lock-function-name-face :weight bold))
   "Face for dates at the start of message headings."
   :group 'app-slack)
 
 (defface app-slack-message-time
-  '((t :inherit shadow))
-  "Face for message timestamps and thread separators."
+  '((t :inherit font-lock-function-name-face))
+  "Face for message times."
   :group 'app-slack)
 
 (defface app-slack-message-author
-  '((t :inherit bold))
+  '((t :inherit font-lock-function-name-face :weight bold))
   "Face for message authors."
+  :group 'app-slack)
+
+(defface app-slack-message-divider
+  '((t :inherit font-lock-function-name-face))
+  "Face for the equals signs in message headings."
   :group 'app-slack)
 
 (defface app-slack-message-label
@@ -249,6 +254,8 @@ When POST is non-nil, send a JSON POST."
 
 (defvar-local app-slack--selection-overlay nil)
 
+(defvar-local app-slack--heading-width nil)
+
 (defvar-keymap app-slack-browser-mode-map
   :parent special-mode-map
   "RET" #'app-slack-open-item
@@ -337,6 +344,50 @@ When POST is non-nil, send a JSON POST."
             (when (and (integerp count) (> count 0))
               (propertize (format "  [%d replies]" count) 'face 'app-slack-message-label)))))
 
+(defun app-slack--window-text-width (window)
+  "Return the usable text width of WINDOW in pixels."
+  (with-selected-window window
+    (pcase-let ((`(,left ,right . ,_) (window-fringes window)))
+      (- (window-body-width window t)
+         (line-number-display-width t)
+         (if (and (display-graphic-p) overflow-newline-into-fringe
+                  (> left 0) (> right 0))
+             0
+           (window-font-width window))))))
+
+(defun app-slack--insert-heading (row parent window)
+  "Insert ROW's heading and fill the remaining width of WINDOW with equals signs."
+  (let ((start (point)))
+    (insert "## " (app-slack--message-heading row parent))
+    (let ((end (point)))
+      (insert " ")
+      (let ((count
+             (if window
+                 (let ((width (car (window-text-pixel-size window start (point) t))))
+                   (insert (propertize "=" 'face 'app-slack-message-divider))
+                   (let* ((with-equals (car (window-text-pixel-size window start (point) t)))
+                          (equals-width (- with-equals width)))
+                     (delete-char -1)
+                     (if (> equals-width 0)
+                         (/ (- app-slack--heading-width width) equals-width)
+                       0)))
+               (- app-slack--heading-width
+                  (string-width (buffer-substring-no-properties start (point)))))))
+        (if (> count 0)
+            (insert (propertize (make-string count ?=) 'face 'app-slack-message-divider))
+          (delete-region end (point)))))))
+
+(defun app-slack--resize-headings (window)
+  "Redraw Slack headings when the width of WINDOW changes."
+  (with-current-buffer (window-buffer window)
+    (when-let* ((view (car app-slack--views))
+                ((not (eq (app-slack--view-kind view) 'channels)))
+                ((eq window (get-buffer-window (current-buffer) t)))
+                (width (app-slack--window-text-width window))
+                ((not (eql width app-slack--heading-width))))
+      (setf (app-slack--view-selection view) (app-slack--row-id (app-slack--row)))
+      (app-slack--render view))))
+
 (defun app-slack--insert-search-result (text)
   "Insert TEXT with Slack's search markers converted to a face."
   (let ((start 0)
@@ -350,8 +401,13 @@ When POST is non-nil, send a JSON POST."
 
 (defun app-slack--render (view)
   "Display VIEW and restore its selected item."
-  (let ((inhibit-read-only t)
+  (add-hook 'window-size-change-functions #'app-slack--resize-headings nil t)
+  (let ((window (get-buffer-window (current-buffer) t))
+        (inhibit-read-only t)
         first selected)
+    ;; The window-size hook recalculates after a hidden buffer is displayed.
+    (setq app-slack--heading-width
+          (if window (app-slack--window-text-width window) (window-max-chars-per-line)))
     (erase-buffer)
     (insert (propertize (app-slack--view-title view) 'face 'app-slack-view-heading) "\n\n")
     (dolist (row (app-slack--view-rows view))
@@ -364,14 +420,15 @@ When POST is non-nil, send a JSON POST."
           (setq selected start))
         (if (eq (app-slack--view-kind view) 'channels)
             (insert "#" (alist-get 'name row) "\n")
-          (insert (app-slack--message-heading row parent) "\n")
+          (app-slack--insert-heading row parent window)
+          (insert "\n")
           (let ((text (or (alist-get 'text row) "")))
             (if (eq (app-slack--view-kind view) 'search)
                 (app-slack--insert-search-result text)
               (insert text)))
           (insert "\n"))
         (put-text-property start (point) 'app-slack-row row)
-        (when parent (insert (propertize "────────────────\n" 'face 'app-slack-message-time)))
+        (when parent (insert (propertize "────────────────\n" 'face 'shadow)))
         (unless (eq (app-slack--view-kind view) 'channels) (insert "\n"))))
     (unless first
       (insert (if (app-slack--view-loading view)

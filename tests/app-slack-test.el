@@ -139,8 +139,15 @@
                    (response_metadata (next_cursor . "next="))) nil)
         (app-slack-next-item)
         (should (looking-at-p ".*replies"))
-        (should (eq (get-text-property (point) 'face) 'app-slack-message-date))
-        (should (eq (get-text-property (+ (point) 11) 'face) 'app-slack-message-time))
+        (should (looking-at-p "## .*replies.*=+$"))
+        (should (eq (get-text-property (+ (point) 3) 'face) 'app-slack-message-date))
+        (should (eq (get-text-property (+ (point) 14) 'face) 'app-slack-message-time))
+        (should (eq (get-text-property (1- (line-end-position)) 'face)
+                    'app-slack-message-divider))
+        (should (= (string-width (buffer-substring (point) (line-end-position)))
+                   app-slack--heading-width))
+        (should-not (get-text-property (line-end-position) 'face))
+        (should-not (get-text-property (1+ (line-end-position)) 'face))
         (app-slack-open-item)
         (should (equal (cadar calls)
                        '(("channel" "C2") ("ts" "1700000000.000010") ("limit" "15"))))
@@ -148,7 +155,7 @@
                  '((messages ((ts . "1700000000.000010") (text . "日報"))
                              ((ts . "1700000000.000020") (text . "返信")))) nil)
         (should (string-match-p "返信" (buffer-string)))
-        (should (string-match-p "親投稿\n日報\n─" (buffer-string)))
+        (should (string-match-p "親投稿 +=*\n日報\n─" (buffer-string)))
         (forward-line 1)
         (app-slack--highlight-item)
         (should (= (overlay-start app-slack--selection-overlay)
@@ -398,5 +405,31 @@
               (should (equal (app-slack--read-position) '((channel . "C1")))))))
       (kill-buffer source)
       (delete-directory user-emacs-directory t))))
+
+(ert-deftest app-slack-heading-fits-the-visible-window-after-resize ()
+  (save-window-excursion
+    (let ((buffer (generate-new-buffer " *Slack heading width*")))
+      (unwind-protect
+          (progn
+            (switch-to-buffer buffer)
+            (app-slack-browser-mode)
+            (let* ((window (selected-window))
+                   (view (make-app-slack--view
+                          :kind 'history :title "#reports"
+                          :rows '(((ts . "1700000000.000010")
+                                   (username . "投稿者") (text . "本文"))))))
+              (setq app-slack--views (list view))
+              (display-line-numbers-mode 1)
+              (app-slack--render view)
+              (let ((wide (app-slack--window-text-width window)))
+                (should (= (car (window-text-pixel-size window (point) (line-end-position) t))
+                           wide))
+                (split-window-right 46)
+                (app-slack--resize-headings window)
+                (should (< app-slack--heading-width wide))
+                (should (= (car (window-text-pixel-size window (point) (line-end-position) t))
+                           app-slack--heading-width))
+                (should (equal (app-slack--row-id (app-slack--row)) "1700000000.000010")))))
+        (kill-buffer buffer)))))
 
 ;;; app-slack-test.el ends here
