@@ -1,5 +1,5 @@
 display_information:
-  name: app-slack
+  name: uoslack
   description: "Emacs から自分の Slack アカウントでチャンネルやスレッドを閲覧・投稿・編集するためのアプリ"
 oauth_config:
   scopes:

@@ -3,34 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>emacs-app-slack — Emacs で Slack を読む、書く。</title>
-  <meta name="description" content="emacs-app-slack は、Slack アプリの User OAuth Token で接続する Emacs 向け Slack クライアントです。自分のアカウントで閲覧・投稿・返信・編集ができます。">
+  <title>uoslack — Emacs で Slack を読む、書く。</title>
+  <meta name="description" content="uoslack は、User OAuth Token で接続する、シンプルな Emacs 向け Slack クライアントです。自分のアカウントで閲覧・投稿・返信・編集ができます。">
   <link rel="canonical" href="https://app.chiilabo.jp/app-slack/ja/">
   <link rel="alternate" hreflang="en" href="https://app.chiilabo.jp/app-slack/">
   <link rel="alternate" hreflang="ja" href="https://app.chiilabo.jp/app-slack/ja/">
   <link rel="alternate" hreflang="x-default" href="https://app.chiilabo.jp/app-slack/">
   <link rel="stylesheet" href="../style.css">
+  <script src="../copy.js" defer></script>
 </head>
 <body>
   <header class="site-header layout">
-    <a class="wordmark" href="./" aria-label="emacs-app-slack トップ"><span class="brand-icon" aria-hidden="true">›_</span> emacs-app-slack</a>
+    <a class="wordmark" href="./" aria-label="uoslack トップ"><span class="brand-icon" aria-hidden="true">›_</span> uoslack</a>
     <nav aria-label="ページ内ナビゲーション">
-      <a href="#features">機能</a>
-      <a href="#setup">導入</a>
-      <a href="https://github.com/chiilabo/app-slack/tree/main">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="#usage">使い方</a>
+      <a href="#downloads">インストール</a>
+      <a href="https://github.com/chiilabo/uoslack/tree/main">GitHub <span aria-hidden="true">↗</span></a>
       <a href="../" lang="en" hreflang="en">English</a>
     </nav>
   </header>
 
   <main class="layout">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" id="preview" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="version">Emacs Lisp <span aria-hidden="true">·</span> 0.1.1 開発版</p>
         <h1 id="hero-title"><span>Emacs で Slack を</span><span>読む、書く。</span></h1>
-        <p class="lead">Slack アプリの User OAuth Token で接続する Emacs 向け Slack クライアントです。チャンネルやスレッドをキーボードで行き来し、自分のアカウントで投稿・返信・編集できます。</p>
+        <p class="lead"><strong>User OAuth Token</strong> で接続する、シンプルな Emacs 向け Slack クライアントです。チャンネルやスレッドをキーボードで行き来し、自分のアカウントで投稿・返信・編集できます。</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#downloads">ダウンロード <span aria-hidden="true">↓</span></a>
-          <a class="button button-outline" href="#setup">導入方法を見る</a>
+          <a class="button button-outline" href="#setup">認証設定を見る</a>
         </div>
       </div>
 
@@ -54,13 +55,46 @@
       </figure>
     </section>
 
-    <section class="section" id="features" aria-labelledby="feature-title">
-      <h2 id="feature-title">会話を読む、探す、返す</h2>
+    <section class="section" id="downloads" aria-labelledby="downloads-title">
+      <h2 id="downloads-title">インストール</h2>
+      <div class="section-copy">
+        <p>開発版 0.1.1 をダウンロードできます。ZIP には、ソース、Slack アプリのマニフェスト、導入手順、ライセンスが入っています。</p>
+        <div class="download-actions">
+          <a class="button button-primary" href="../downloads/uoslack-0.1.1.zip" download>ZIP をダウンロード <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="../downloads/uoslack.el.txt">uoslack.el を閲覧</a>
+          <a class="button button-outline" href="../downloads/uoslack.el.txt" download="uoslack.el">.el をダウンロード <span aria-hidden="true">↓</span></a>
+        </div>
+        <h3>init.el から読み込む</h3>
+        <p><code>uoslack.el</code> を Emacs の設定ディレクトリ内の <code>lisp/</code> に置きます。通常は <code>~/.emacs.d/lisp/</code> です。次の2行を <code>init.el</code> に追記し、Emacs を再起動します。</p>
+        <pre class="init-example"><code>(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+(require 'uoslack)</code></pre>
+        <p>一度だけ試すなら、<code>M-x load-file</code> で <code>uoslack.el</code> を読み込めます。</p>
+      </div>
+    </section>
+
+    <section class="section" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">認証設定</h2>
+      <div class="section-copy">
+        <h3>Slack の User OAuth Token を取得する</h3>
+        <p><a href="https://api.slack.com/apps">Slack のアプリ管理画面</a>で <strong>Create New App → From an app manifest</strong> を選びます。ZIP または <a href="https://github.com/chiilabo/uoslack/blob/main/manifest.yaml">GitHub</a> の <code>manifest.yaml</code> を貼り付け、ワークスペースにインストールして自分のユーザーで認可します。<strong>OAuth &amp; Permissions</strong> で <strong>User OAuth Token</strong> を取得します。</p>
+        <h3>トークンを auth-source に登録する</h3>
+        <p>Emacs で <code>~/.authinfo.gpg</code> を開き、次の1行を追加します。<code>xoxp-example</code> は実際のトークンに置き換えます。</p>
+        <pre class="init-example"><code>machine slack.com login uoslack password xoxp-example</code></pre>
+        <p><code>M-x uoslack-check-auth</code> で自分の Slack ユーザーとワークスペースを確認します。 <a href="https://github.com/chiilabo/uoslack/blob/main/README.md#configuration">詳しい設定手順（英語） <span aria-hidden="true">↗</span></a></p>
+        <p>既存の <code>emacs-slack</code> の README では、ログイン済みの Slack アプリや Chrome のセッショントークンと Cookie を使う手順が案内されています。 <a href="https://github.com/emacs-slack/emacs-slack#how-to-get-token-and-cookie">emacs-slack の認証手順 <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="section" id="usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">使い方</h2>
+      <div class="section-copy">
+        <p><code>M-x uoslack</code> で Slack を開きます。</p>
+      </div>
       <div class="feature-grid">
         <article class="feature">
           <div class="keys"><kbd>RET</kbd><kbd>q</kbd></div>
-          <h3>会話をたどる</h3>
-          <p>チャンネル一覧から履歴、スレッドへ。同じウィンドウで開き、戻ると元の選択位置に戻ります。</p>
+          <h3>チャンネルとスレッドを読む</h3>
+          <p>一覧から履歴、スレッドへ。同じウィンドウで開き、戻ると元の選択位置に戻ります。</p>
         </article>
         <article class="feature">
           <div class="keys"><kbd>s</kbd><kbd>d</kbd></div>
@@ -69,54 +103,38 @@
         </article>
         <article class="feature">
           <div class="keys"><kbd>c</kbd><kbd>e</kbd><kbd>r</kbd></div>
-          <h3>自分の名前で書く</h3>
-          <p>新規投稿、編集、返信を専用バッファで作成。返信先や編集前の本文を見ながら書き、<kbd>C-x C-s</kbd> で反映します。</p>
+          <h3>投稿・編集・返信する</h3>
+          <p>返信先や編集前の本文を見ながら書き、<kbd>C-x C-s</kbd> で Slack に反映します。</p>
         </article>
       </div>
-    </section>
-
-    <section class="section" aria-labelledby="auth-title">
-      <h2 id="auth-title">User OAuth Token で接続</h2>
-      <div class="auth-copy">
-        <p><strong>emacs-app-slack</strong> は、ワークスペースにインストールした Slack アプリを自分のユーザーで認可し、発行された User OAuth Token（<code>xoxp-</code>）で Slack Web API に接続します。トークンは Emacs の <code>auth-source</code> に登録します。</p>
-        <p><strong>emacs-slack</strong> の README では、ログイン済みの Slack デスクトップアプリや Chrome から、セッションのトークンと Cookie を取得する手順が案内されています。 <a href="https://github.com/emacs-slack/emacs-slack#how-to-get-token-and-cookie">emacs-slack の認証手順 <span aria-hidden="true">↗</span></a></p>
+      <div class="section-copy">
+        <p><a href="https://github.com/chiilabo/uoslack/blob/main/README.md#usage">キー操作とカスタマイズの一覧（英語） <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
-    <section class="section" id="downloads" aria-labelledby="downloads-title">
-      <h2 id="downloads-title">0.1.1 をダウンロード</h2>
-      <p class="download-copy">ZIP には、Emacs Lisp のソース、Slack アプリのマニフェスト、導入手順、ライセンスが入っています。ソースはブラウザで閲覧したり、.el ファイル単体で保存したりできます。</p>
-      <div class="download-actions">
-        <a class="button button-primary" href="../downloads/emacs-app-slack-0.1.1.zip" download>ZIP をダウンロード <span aria-hidden="true">↓</span></a>
-        <a class="button button-outline" href="../downloads/app-slack.el.txt">app-slack.el を閲覧</a>
-        <a class="button button-outline" href="../downloads/app-slack.el.txt" download="app-slack.el">.el をダウンロード <span aria-hidden="true">↓</span></a>
+    <section class="section" id="troubleshooting" aria-labelledby="troubleshooting-title">
+      <h2 id="troubleshooting-title">トラブルシューティング</h2>
+      <div class="section-copy">
+        <ul class="notes">
+          <li><strong>登録・更新したトークンが反映されない。</strong> <code>M-x auth-source-forget-all-cached</code> を実行して、<code>M-x uoslack-check-auth</code> を再試行します。</li>
+          <li><strong><code>missing_scope</code> が返る。</strong> Slack アプリのユーザースコープをマニフェストと照合し、権限を変更したら再インストールします。</li>
+        </ul>
+        <p><a href="https://github.com/chiilabo/uoslack/blob/main/docs/connection-check.md">接続確認手順 <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
-    <section class="section setup" id="setup" aria-labelledby="setup-title">
-      <div class="setup-copy">
-        <h2 id="setup-title">導入する</h2>
-        <p>開発・検証環境は macOS と Emacs 30.2 です。</p>
-        <a class="button button-primary" href="https://github.com/chiilabo/app-slack/blob/main/README.md">詳しい導入手順 <span aria-hidden="true">↗</span></a>
+    <section class="section" id="development" aria-labelledby="development-title">
+      <h2 id="development-title">開発</h2>
+      <div class="section-copy">
+        <p>開発・検証環境は macOS と Emacs 30.2 です。チャンネル内検索と前回開いていたチャンネルやスレッドの復元を Slack 実環境で確認しました。画像添付とリアクションは今後の実装予定です。</p>
+        <p><a href="https://github.com/chiilabo/uoslack/blob/main/docs/dev-log.md">開発ログ <span aria-hidden="true">↗</span></a></p>
       </div>
-      <ol class="steps">
-        <li><strong>Slack アプリを作成する</strong><span>ZIP または <a href="https://github.com/chiilabo/app-slack/blob/main/manifest.yaml">GitHub</a> の <code>manifest.yaml</code> を使い、対象のワークスペースでユーザー OAuth を認可します。</span></li>
-        <li><strong>トークンを登録する</strong><span>Slack の User OAuth Token を、Emacs の <code>auth-source</code> に登録します。</span></li>
-        <li>
-          <strong>init.el に追記する</strong>
-          <span><code>app-slack.el</code> を <code>~/.emacs.d/lisp/</code> に置きます。Emacs の設定ディレクトリが異なる場合は、その中の <code>lisp/</code> を使います。次の2行を <code>init.el</code> に追記します。</span>
-          <pre class="init-example"><code>(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
-(require 'app-slack)</code></pre>
-          <span>Emacs を再起動し、<code>M-x app-slack</code> を実行します。</span>
-        </li>
-      </ol>
-      <p class="development-note">チャンネル内検索と前回位置の復元は実環境での確認が残っています。画像添付とリアクションは今後の実装予定です。</p>
     </section>
   </main>
 
   <footer class="site-footer layout">
-    <span class="wordmark"><span class="brand-icon" aria-hidden="true">›_</span> emacs-app-slack</span>
-    <div><a href="https://github.com/chiilabo/app-slack/tree/main">GitHub</a><a href="https://github.com/chiilabo/app-slack/blob/main/LICENSE">MIT License</a></div>
+    <span class="wordmark"><span class="brand-icon" aria-hidden="true">›_</span> uoslack</span>
+    <div><a href="https://github.com/chiilabo/uoslack/tree/main">GitHub</a><a href="https://github.com/chiilabo/uoslack/blob/main/LICENSE">MIT License</a></div>
   </footer>
 </body>
 </html>

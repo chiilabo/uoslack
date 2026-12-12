@@ -1,4 +1,4 @@
-# app-slack の作業ルール
+# uoslack の作業ルール
 
 - Emacs から Slack を閲覧し、自分のユーザーとして投稿・返信・編集する。初回の対象環境は macOS と Emacs 30.2。実装は Emacs Lisp。
 - Slack Web API と Slack アプリのユーザー OAuth トークンを使う。認証情報は Emacs の `auth-source` から取得する。

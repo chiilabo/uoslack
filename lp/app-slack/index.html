@@ -3,34 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>emacs-app-slack — Read and write Slack in Emacs</title>
-  <meta name="description" content="An Emacs Slack client that uses a Slack app User OAuth Token. Read channels and threads, and post, reply, or edit as yourself.">
+  <title>uoslack — Read and write Slack in Emacs</title>
+  <meta name="description" content="A minimal Slack client for Emacs that uses a User OAuth Token. Read channels and threads, and post, reply, or edit as yourself.">
   <link rel="canonical" href="https://app.chiilabo.jp/app-slack/">
   <link rel="alternate" hreflang="en" href="https://app.chiilabo.jp/app-slack/">
   <link rel="alternate" hreflang="ja" href="https://app.chiilabo.jp/app-slack/ja/">
   <link rel="alternate" hreflang="x-default" href="https://app.chiilabo.jp/app-slack/">
   <link rel="stylesheet" href="./style.css">
+  <script src="./copy.js" defer></script>
 </head>
 <body>
   <header class="site-header layout">
-    <a class="wordmark" href="./" aria-label="emacs-app-slack home"><span class="brand-icon" aria-hidden="true">›_</span> emacs-app-slack</a>
+    <a class="wordmark" href="./" aria-label="uoslack home"><span class="brand-icon" aria-hidden="true">›_</span> uoslack</a>
     <nav aria-label="Main navigation">
-      <a href="#features">Features</a>
-      <a href="#setup">Setup</a>
-      <a href="https://github.com/chiilabo/app-slack/tree/main">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="#usage">Usage</a>
+      <a href="#downloads">Installation</a>
+      <a href="https://github.com/chiilabo/uoslack/tree/main">GitHub <span aria-hidden="true">↗</span></a>
       <a href="./ja/" lang="ja" hreflang="ja">日本語</a>
     </nav>
   </header>
 
   <main class="layout">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" id="preview" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="version">Emacs Lisp <span aria-hidden="true">·</span> 0.1.1 development version</p>
         <h1 id="hero-title"><span>Slack in Emacs.</span><span>Read and write.</span></h1>
-        <p class="lead">An Emacs Slack client that connects with a Slack app’s User OAuth Token. Navigate channels and threads with your keyboard, and post, reply, or edit as yourself.</p>
+        <p class="lead">A minimal Slack client for Emacs that uses a <strong>User OAuth Token</strong>. Navigate channels and threads with your keyboard, and post, reply, or edit as yourself.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#downloads">Download <span aria-hidden="true">↓</span></a>
-          <a class="button button-outline" href="#setup">Get started</a>
+          <a class="button button-outline" href="#setup">Configuration</a>
         </div>
       </div>
 
@@ -54,12 +55,45 @@
       </figure>
     </section>
 
-    <section class="section" id="features" aria-labelledby="feature-title">
-      <h2 id="feature-title">Read, search, and reply</h2>
+    <section class="section" id="downloads" aria-labelledby="downloads-title">
+      <h2 id="downloads-title">Installation</h2>
+      <div class="section-copy">
+        <p>Download version 0.1.1. The ZIP includes the source, Slack app manifest, setup guide, and license.</p>
+        <div class="download-actions">
+          <a class="button button-primary" href="./downloads/uoslack-0.1.1.zip" download>Download ZIP <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="./downloads/uoslack.el.txt">Read uoslack.el</a>
+          <a class="button button-outline" href="./downloads/uoslack.el.txt" download="uoslack.el">Download .el <span aria-hidden="true">↓</span></a>
+        </div>
+        <h3>Load from init.el</h3>
+        <p>Put <code>uoslack.el</code> in the <code>lisp/</code> folder under your <code>user-emacs-directory</code>, for example <code>~/.emacs.d/lisp/</code>. Add these lines to <code>init.el</code> and restart Emacs.</p>
+        <pre class="init-example"><code>(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+(require 'uoslack)</code></pre>
+        <p>For a one-time preview, use <code>M-x load-file</code> and select <code>uoslack.el</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Configuration</h2>
+      <div class="section-copy">
+        <h3>Get a Slack User OAuth Token</h3>
+        <p>In the <a href="https://api.slack.com/apps">Slack app dashboard</a>, choose <strong>Create New App → From an app manifest</strong>. Paste <code>manifest.yaml</code> from the ZIP or <a href="https://github.com/chiilabo/uoslack/blob/main/manifest.yaml">GitHub</a>, then install the app to your workspace and authorize it as yourself. Copy the <strong>User OAuth Token</strong> from <strong>OAuth &amp; Permissions</strong>.</p>
+        <h3>Store the token with auth-source</h3>
+        <p>In Emacs, open <code>~/.authinfo.gpg</code> and add the following line. Replace <code>xoxp-example</code> with your token.</p>
+        <pre class="init-example"><code>machine slack.com login uoslack password xoxp-example</code></pre>
+        <p>Run <code>M-x uoslack-check-auth</code> to verify your Slack user and workspace. <a href="https://github.com/chiilabo/uoslack/blob/main/README.md#configuration">Full configuration guide <span aria-hidden="true">↗</span></a></p>
+        <p>The existing <code>emacs-slack</code> project documents using a session token and cookies from a signed-in Slack client or Chrome. <a href="https://github.com/emacs-slack/emacs-slack#how-to-get-token-and-cookie">emacs-slack authentication guide <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </section>
+
+    <section class="section" id="usage" aria-labelledby="usage-title">
+      <h2 id="usage-title">Usage</h2>
+      <div class="section-copy">
+        <p>Run <code>M-x uoslack</code> to open Slack.</p>
+      </div>
       <div class="feature-grid">
         <article class="feature">
           <div class="keys"><kbd>RET</kbd><kbd>q</kbd></div>
-          <h3>Follow the conversation</h3>
+          <h3>Read channels and threads</h3>
           <p>Open channel history and threads in the same window. Go back to return to the item you were viewing.</p>
         </article>
         <article class="feature">
@@ -69,54 +103,38 @@
         </article>
         <article class="feature">
           <div class="keys"><kbd>c</kbd><kbd>e</kbd><kbd>r</kbd></div>
-          <h3>Write as yourself</h3>
+          <h3>Post, edit, and reply</h3>
           <p>See the parent message when replying and the original text when editing. Press <kbd>C-x C-s</kbd> to send or save.</p>
         </article>
       </div>
-    </section>
-
-    <section class="section" aria-labelledby="auth-title">
-      <h2 id="auth-title">Connect with a User OAuth Token</h2>
-      <div class="auth-copy">
-        <p><strong>emacs-app-slack</strong> calls the Slack Web API with a User OAuth Token (<code>xoxp-</code>). Install a Slack app in your workspace, authorize it as yourself, and store the token in Emacs <code>auth-source</code>.</p>
-        <p>The <strong>emacs-slack</strong> README describes obtaining a session token and cookies from a signed-in Slack desktop app or Chrome. <a href="https://github.com/emacs-slack/emacs-slack#how-to-get-token-and-cookie">emacs-slack authentication guide <span aria-hidden="true">↗</span></a></p>
+      <div class="section-copy">
+        <p><a href="https://github.com/chiilabo/uoslack/blob/main/README.md#usage">All key bindings and customization options <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
-    <section class="section" id="downloads" aria-labelledby="downloads-title">
-      <h2 id="downloads-title">Download 0.1.1</h2>
-      <p class="download-copy">The ZIP includes the Emacs Lisp source, Slack app manifest, setup guide, and license. You can also read the source in your browser or save it as a single file.</p>
-      <div class="download-actions">
-        <a class="button button-primary" href="./downloads/emacs-app-slack-0.1.1.zip" download>Download ZIP <span aria-hidden="true">↓</span></a>
-        <a class="button button-outline" href="./downloads/app-slack.el.txt">Read app-slack.el</a>
-        <a class="button button-outline" href="./downloads/app-slack.el.txt" download="app-slack.el">Download .el <span aria-hidden="true">↓</span></a>
+    <section class="section" id="troubleshooting" aria-labelledby="troubleshooting-title">
+      <h2 id="troubleshooting-title">Troubleshooting</h2>
+      <div class="section-copy">
+        <ul class="notes">
+          <li><strong>A new token is ignored.</strong> Run <code>M-x auth-source-forget-all-cached</code> and try <code>M-x uoslack-check-auth</code> again.</li>
+          <li><strong>Slack returns <code>missing_scope</code>.</strong> Check your app’s user scopes against the manifest and reinstall it after changing permissions.</li>
+        </ul>
+        <p><a href="https://github.com/chiilabo/uoslack/blob/main/docs/connection-check.md">Connection checks (Japanese) <span aria-hidden="true">↗</span></a></p>
       </div>
     </section>
 
-    <section class="section setup" id="setup" aria-labelledby="setup-title">
-      <div class="setup-copy">
-        <h2 id="setup-title">Setup</h2>
-        <p>Developed and tested on macOS with Emacs 30.2.</p>
-        <a class="button button-primary" href="https://github.com/chiilabo/app-slack/blob/main/README.md">Read the setup guide <span aria-hidden="true">↗</span></a>
+    <section class="section" id="development" aria-labelledby="development-title">
+      <h2 id="development-title">Development</h2>
+      <div class="section-copy">
+        <p>Developed and tested on macOS with Emacs 30.2. Channel search and restoration of the last viewed channel or thread have been verified in a live Slack workspace. Image attachments and reactions are planned.</p>
+        <p><a href="https://github.com/chiilabo/uoslack/blob/main/docs/dev-log.md">Development log (Japanese) <span aria-hidden="true">↗</span></a></p>
       </div>
-      <ol class="steps">
-        <li><strong>Create a Slack app</strong><span>Use <code>manifest.yaml</code> from the ZIP or <a href="https://github.com/chiilabo/app-slack/blob/main/manifest.yaml">GitHub</a> and authorize the app in your workspace.</span></li>
-        <li><strong>Store your token</strong><span>Save your User OAuth Token in Emacs <code>auth-source</code>.</span></li>
-        <li>
-          <strong>Add it to init.el</strong>
-          <span>Put <code>app-slack.el</code> in <code>~/.emacs.d/lisp/</code>, or the <code>lisp/</code> folder under your <code>user-emacs-directory</code>. Add these lines to <code>init.el</code>:</span>
-          <pre class="init-example"><code>(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
-(require 'app-slack)</code></pre>
-          <span>Restart Emacs and run <code>M-x app-slack</code>.</span>
-        </li>
-      </ol>
-      <p class="development-note">Channel search and session restoration are implemented. Live Slack testing is pending. Image attachments and reactions are planned.</p>
     </section>
   </main>
 
   <footer class="site-footer layout">
-    <span class="wordmark"><span class="brand-icon" aria-hidden="true">›_</span> emacs-app-slack</span>
-    <div><a href="https://github.com/chiilabo/app-slack/tree/main">GitHub</a><a href="https://github.com/chiilabo/app-slack/blob/main/LICENSE">MIT License</a></div>
+    <span class="wordmark"><span class="brand-icon" aria-hidden="true">›_</span> uoslack</span>
+    <div><a href="https://github.com/chiilabo/uoslack/tree/main">GitHub</a><a href="https://github.com/chiilabo/uoslack/blob/main/LICENSE">MIT License</a></div>
   </footer>
 </body>
 </html>
