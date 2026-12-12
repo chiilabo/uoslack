@@ -1,71 +1,122 @@
-# app-slack
+# emacs-app-slack
 
-Emacs で Slack のチャンネルやスレッドを読み、自分の Slack アカウントで投稿・編集・返信できる Emacs Lisp パッケージです。
+An Emacs client for reading Slack channels and threads, and posting, replying, or editing as yourself. It connects to the Slack Web API using a Slack app’s **User OAuth Token**. The existing `emacs-slack` project documents using a session token and cookies from a signed-in Slack client or Chrome. [emacs-slack authentication guide](https://github.com/emacs-slack/emacs-slack#how-to-get-token-and-cookie)
 
-現在の開発版は **0.1.1** です。macOS と Emacs 30.2 で開発・検証しています。チャンネル内検索と前回位置の復元は実装済みで、Slack 実環境での確認が残っています。画像添付と ✅ リアクションは実装予定です。
+The current development version is **0.1.1**. Development and testing use macOS with Emacs 30.2.
 
-## セットアップ
+## Preview
 
-1. このリポジトリのソースを取得します。[Slack のアプリ管理画面](https://api.slack.com/apps) で **Create New App → From an app manifest** を選び、対象のワークスペースを指定します。
-2. **YAML** タブに [manifest.yaml](manifest.yaml) を貼り付けてアプリを作成します。**OAuth & Permissions** からワークスペースにインストールし、自分のユーザーで認可します。
-3. **User OAuth Token** を取得し、以下の手順で Emacs の `auth-source` に登録します。
+Run `M-x app-slack` to open the channel list. Channel history and threads open in the same window. Press `q` to return to the item you were viewing.
 
-以前のマニフェストでインストール済みの場合は、更新版を Slack アプリに反映して再インストールし、検索用の `search:read` を認可してください。[Slack の接続確認手順](docs/connection-check.md)
+```text
+# team-notes / Thread
 
-### ユーザー OAuth トークンを auth-source に登録する
+## 2026-12-12 10:14  U01EXAMPLE  Parent message ================
+I've outlined the changes for the next update.
 
-Emacs で `C-x C-f ~/.authinfo.gpg RET` を入力し、次の1行を追記します。`xoxp-example` だけを取得したトークンに置き換え、`C-x C-s` で保存します。暗号化の入力を求められた場合は、使用する鍵またはパスフレーズを指定します。
+## 2026-12-12 10:22  U02EXAMPLE ================================
+Looks good. I'll add the setup instructions.
+```
+
+## Installation
+
+### From the ZIP or a standalone file
+
+1. Download the ZIP and extract `app-slack.el`, or download `app-slack.el` directly from the [download page](https://app.chiilabo.jp/app-slack/#downloads). If you download the standalone file, get [manifest.yaml](manifest.yaml) separately for the Slack app setup.
+2. Put `app-slack.el` in the `lisp/` subdirectory of `user-emacs-directory`, for example `~/.emacs.d/lisp/app-slack.el`. Create the `lisp/` directory if needed. To see which directory your Emacs uses, evaluate `M-: user-emacs-directory RET`.
+3. Add these lines to your `init.el`. Restart Emacs, or evaluate the two lines to load the package in your current session.
+
+```elisp
+(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+(require 'app-slack)
+```
+
+Continue to [Configuration](#configuration) to set up the Slack app and store your token, then run `M-x app-slack`.
+
+### From a Git checkout
+
+This example clones the repository to `~/src/app-slack`.
+
+```sh
+git clone https://github.com/chiilabo/app-slack.git ~/src/app-slack
+```
+
+To load the package when Emacs starts, add this to your init file. Adjust the path if you cloned it elsewhere.
+
+```elisp
+(add-to-list 'load-path (expand-file-name "~/src/app-slack"))
+(require 'app-slack)
+```
+
+To try either installation without editing `init.el`, use `M-x load-file` and select your downloaded or cloned `app-slack.el`.
+
+## Configuration
+
+### Get a Slack User OAuth Token
+
+1. In the [Slack app dashboard](https://api.slack.com/apps), select **Create New App → From an app manifest** and choose your workspace.
+2. Paste [manifest.yaml](manifest.yaml) into the **YAML** tab and create the app.
+3. Open **OAuth & Permissions**, install the app to the workspace, and authorize it as yourself. Copy the **User OAuth Token** from that screen.
+
+If you installed the app using an earlier manifest, apply the updated manifest in **App Manifest** and reinstall the app to grant `search:read`. [Connection checks (Japanese)](docs/connection-check.md)
+
+### Store the token with auth-source
+
+Open `~/.authinfo.gpg` in Emacs with `C-x C-f ~/.authinfo.gpg RET`. Add this line, replace `xoxp-example` with your token, and save with `C-x C-s`. If Emacs prompts for encryption settings, select your key or passphrase.
 
 ```text
 machine slack.com login app-slack password xoxp-example
 ```
 
-`slack.com` と `app-slack` は、このパッケージが登録を探すときに使う固定値です。`auth-sources` をカスタマイズしている場合は、登録先のファイルをその一覧に含めます。トークンの登録や更新が反映されない場合は、パッケージの読み込み後に `M-x auth-source-forget-all-cached` を実行します。[Emacs の auth-source マニュアル](https://doc.emacsen.de/auth/help-for-users.html)
+The package looks for the literal values `slack.com` and `app-slack`. If you customize `auth-sources`, make sure it includes the file you edited. [Emacs auth-source manual](https://doc.emacsen.de/auth/help-for-users.html)
 
-### Emacs で起動する
+## Usage
 
-1. `M-x load-file` でリポジトリ直下の `app-slack.el` を読み込みます。
-2. 初回は `M-x app-slack-check-auth` を実行し、自分の Slack ユーザーと対象のワークスペースが表示されることを確認します。
-3. `M-x app-slack` で Slack を開きます。
+On your first run, use `M-x app-slack-check-auth` to verify your Slack user and workspace. Then run `M-x app-slack`.
 
-## チャンネルとスレッドを読む
+### Read channels and threads
 
-一覧、チャンネル履歴、スレッドを同じウィンドウで切り替えます。
-
-| キー | 操作 |
+| Key | Action |
 | --- | --- |
-| `RET` | 選択したチャンネルの履歴、または投稿のスレッドを開く |
-| `n` / `p` | 次／前の項目へ移動 |
-| `q` | 前の画面の選択位置へ戻る。一覧では Slack を閉じる |
-| `g` | 現在の画面を更新 |
-| `o` | 次のページを追加 |
-| `d` | チャンネル履歴で日付を `YYYY-MM-DD` 形式で指定する |
-| `s` | 現在のチャンネルの親投稿とスレッド返信を検索する |
+| `RET` | Open the selected channel or message thread |
+| `n` / `p` | Move to the next or previous item |
+| `q` | Return to the previous view and selection. Quit from the channel list |
+| `g` | Refresh the current view |
+| `o` | Load the next page |
+| `d` | Show messages for a date in `YYYY-MM-DD` format |
+| `s` | Search messages and thread replies in the current channel |
 
-日付指定は Emacs のローカル時刻で判定し、チャンネル履歴は新しい投稿から表示します。検索結果の `RET` は、親投稿を特定できる場合は Emacs 内でスレッドを開き、それ以外の場合は Slack の投稿リンクを開きます。
+Date filtering uses Emacs’s local time zone. Channel history shows the newest messages first. In search results, `RET` opens the thread in Emacs when the parent message can be identified. Otherwise, it opens the Slack message link.
 
-次回起動時は、最後に閲覧できたチャンネルと、開いていたスレッドを復元します。Emacs の `user-emacs-directory` にある `app-slack-position.json` に、チャンネル ID とスレッドの親投稿のタイムスタンプを保存します。
+On startup, the package restores the last channel you viewed and any thread you had open. It stores the channel ID and parent message timestamp in `app-slack-position.json` under `user-emacs-directory`.
 
-## 投稿・編集・返信する
+### Post, edit, and reply
 
-| キー | 操作 |
+| Key | Action |
 | --- | --- |
-| `c` | 現在のチャンネルに新規投稿する |
-| `e` | 選択した自分の投稿を編集する |
-| `r` | 選択した親投稿、または開いているスレッドに返信する |
-| `C-x C-s` | 新規投稿・返信を送信する。編集中は元の投稿を更新する |
-| `C-x C-k` | 作成バッファの内容を確認付きで破棄する |
+| `c` | Compose a post in the current channel |
+| `e` | Edit a selected message you posted |
+| `r` | Reply to the selected parent message or the open thread |
+| `C-x C-s` | Send the draft or save edits to the original message |
+| `C-x C-k` | Discard the draft after confirmation |
 
-作成バッファ上部の読み取り専用欄に宛先を表示します。返信時は親投稿、編集時は編集前の本文も参照できます。送信に失敗した場合は編集中の本文が残ります。送信結果が不明な場合は、再送前に Slack を確認してください。
+The compose buffer shows the destination in a read-only area. For replies, it also shows the parent message. For edits, it shows the original text. If sending fails, your draft remains in the buffer. If the result is unclear, check Slack before retrying.
 
-`C-x C-s` は既定で確認なしで送信します。送信前に確認したい場合は `M-x customize-option RET app-slack-confirm-send RET` で設定をオンにします。
+### Customization
 
-## 表示を調整する
+- Pressing `C-x C-s` sends immediately by default. To enable confirmation, run `M-x customize-option RET app-slack-confirm-send RET`.
+- Message dates, times, authors, and heading dividers use theme colors. To adjust them, run `M-x customize-group RET app-slack RET`.
 
-各投稿の見出しは `## ` で始まり、日時や投稿者の後ろに、表示中のウィンドウの右端まで収まる数の `=` を並べます。日付、時刻、投稿者、`=` はテーマの `font-lock-function-name-face` の色で、日付と投稿者は太字で表示します。現在の項目、返信件数、検索の一致箇所も区別します。スレッドには親投稿のラベルと区切り線があり、作成バッファでは背景色で参照欄と入力欄を見分けられます。個別の色は `M-x customize-group RET app-slack RET` で調整できます。
+## Troubleshooting
 
-## 開発
+- **A new or updated token is ignored.** Run `M-x auth-source-forget-all-cached` and try `M-x app-slack-check-auth` again.
+- **Slack returns `missing_scope`.** Compare the app’s user scopes with [manifest.yaml](manifest.yaml). Reinstall the Slack app after changing its scopes.
+- **You want to check an individual Slack API operation.** The [connection checks (Japanese)](docs/connection-check.md) cover authentication, channel discovery, history, and thread retrieval.
 
-[仕様](docs/spec.md) · [初回実装計画](docs/implementation-plan.md) · [接続確認と ERT](docs/connection-check.md) · [開発ログ](docs/dev-log.md)
+## Development
 
-開発の節目では GitHub Releases にバージョンを残し、完成後は MELPA での配布を目指します。
+Channel search and session restoration are implemented. Live Slack testing for those features is pending. Image attachments and reactions are planned.
+
+[Specification](docs/spec.md) · [Implementation plan](docs/implementation-plan.md) · [Running ERT](docs/connection-check.md#ローカルテスト) · [Development log](docs/dev-log.md) (Japanese)
+
+GitHub Releases are planned for development milestones. MELPA distribution is planned after the package is complete. [MIT License](LICENSE)

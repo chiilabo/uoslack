@@ -15,7 +15,7 @@
 | 親投稿への ✅ | `reactions:write` |
 | チャンネル内の親投稿・スレッド返信の検索 | `search:read` |
 
-取得したトークンを [README の登録手順](../README.md#ユーザー-oauth-トークンを-auth-source-に登録する) に沿って `auth-source` に登録する。
+取得したトークンを [README の登録手順](../README.md#store-the-token-with-auth-source) に沿って `auth-source` に登録する。
 
 ## Emacs での確認
 

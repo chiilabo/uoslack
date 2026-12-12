@@ -1,5 +1,7 @@
 ;;; app-slack.el --- Slack Web API connection -*- lexical-binding: t; -*-
 
+;; Author: chiilabo <info@chiilabo.com>
+;; URL: https://app.chiilabo.jp/
 ;; Package-Requires: ((emacs "30.2"))
 ;; Version: 0.1.1
 ;; SPDX-License-Identifier: MIT
