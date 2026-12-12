@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>app-slack — Emacs で Slack を読む、書く。</title>
+  <meta name="description" content="app-slack は、Slack のチャンネルやスレッドを Emacs で読み、自分のアカウントで投稿・返信・編集できる Emacs Lisp パッケージです。">
+  <link rel="canonical" href="https://app.chiilabo.jp/app-slack/">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header layout">
+    <a class="wordmark" href="./" aria-label="app-slack トップ"><span class="brand-icon" aria-hidden="true">›_</span> app-slack</a>
+    <nav aria-label="ページ内ナビゲーション">
+      <a href="#features">機能</a>
+      <a href="#setup">導入</a>
+      <a href="https://github.com/chiilabo/app-slack">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="version">Emacs Lisp <span aria-hidden="true">·</span> 0.1.1 開発版</p>
+        <h1 id="hero-title"><span>Emacs で Slack を</span><span>読む、書く。</span></h1>
+        <p class="lead">チャンネルやスレッドをキーボードで行き来して、自分の Slack アカウントで投稿・返信・編集。いつもの Emacs で会話を続けられます。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#setup">導入方法を見る <span aria-hidden="true">↓</span></a>
+          <a class="button button-outline" href="https://github.com/chiilabo/app-slack">ソースコード <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+
+      <figure class="demo">
+        <div class="editor">
+          <div class="editor-title">*Slack*</div>
+          <div class="editor-body">
+            <p class="editor-channel"># team-notes <span> / Thread</span></p>
+            <div class="editor-message">
+              <p class="editor-heading"><b>## 2026-12-12</b> 10:14 <b>U01EXAMPLE</b> <span class="editor-parent">親投稿</span></p>
+              <p>次回の更新内容をまとめました。</p>
+            </div>
+            <div class="editor-message">
+              <p class="editor-heading"><b>## 2026-12-12</b> 10:22 <b>U02EXAMPLE</b></p>
+              <p>確認しました。導入手順も追記します。</p>
+            </div>
+          </div>
+          <div class="editor-status"><span>Slack</span><span>q 戻る <span aria-hidden="true">·</span> r 返信</span></div>
+        </div>
+        <figcaption>スレッド表示のイメージ</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="feature-title">
+      <h2 id="feature-title">会話を読む、探す、返す</h2>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="keys"><kbd>RET</kbd><kbd>q</kbd></div>
+          <h3>会話をたどる</h3>
+          <p>チャンネル一覧から履歴、スレッドへ。同じウィンドウで開き、戻ると元の選択位置に戻ります。</p>
+        </article>
+        <article class="feature">
+          <div class="keys"><kbd>s</kbd><kbd>d</kbd></div>
+          <h3>過去の投稿を探す</h3>
+          <p>現在のチャンネル内の親投稿と返信を検索できます。履歴では日付を指定して投稿を絞り込めます。</p>
+        </article>
+        <article class="feature">
+          <div class="keys"><kbd>c</kbd><kbd>e</kbd><kbd>r</kbd></div>
+          <h3>自分の名前で書く</h3>
+          <p>新規投稿、編集、返信を専用バッファで作成。返信先や編集前の本文を見ながら書き、<kbd>C-x C-s</kbd> で反映します。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section setup" id="setup" aria-labelledby="setup-title">
+      <div class="setup-copy">
+        <h2 id="setup-title">導入する</h2>
+        <p>開発・検証環境は macOS と Emacs 30.2 です。</p>
+        <a class="button button-primary" href="https://github.com/chiilabo/app-slack/blob/main/README.md">詳しい導入手順 <span aria-hidden="true">↗</span></a>
+      </div>
+      <ol class="steps">
+        <li><strong>Slack アプリを作成する</strong><span>リポジトリの <code>manifest.yaml</code> を使い、対象のワークスペースでユーザー OAuth を認可します。</span></li>
+        <li><strong>トークンを登録する</strong><span>Slack の User OAuth Token を、Emacs の <code>auth-source</code> に登録します。</span></li>
+        <li><strong>Emacs で開く</strong><span><code>app-slack.el</code> を読み込み、<code>M-x app-slack</code> を実行します。</span></li>
+      </ol>
+      <p class="development-note">チャンネル内検索と前回位置の復元は実環境での確認が残っています。画像添付とリアクションは今後の実装予定です。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer layout">
+    <span class="wordmark"><span class="brand-icon" aria-hidden="true">›_</span> app-slack</span>
+    <div><a href="https://github.com/chiilabo/app-slack">GitHub</a><a href="https://github.com/chiilabo/app-slack/blob/main/LICENSE">MIT License</a></div>
+  </footer>
+</body>
+</html>
