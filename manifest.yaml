@@ -1,0 +1,14 @@
+display_information:
+  name: app-slack
+  description: "Emacs から自分の Slack アカウントでチャンネルやスレッドを閲覧・投稿・編集するためのアプリ"
+oauth_config:
+  scopes:
+    user:
+      - channels:read
+      - channels:history
+      - groups:read
+      - groups:history
+      - chat:write
+      - files:write
+      - reactions:write
+      - search:read
