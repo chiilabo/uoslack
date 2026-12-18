@@ -8,6 +8,10 @@
 
 ;;; Commentary:
 ;; Commands for verifying user OAuth access to Slack.
+;;
+;; uoslack was inspired by emacs-slack
+;; (https://github.com/emacs-slack/emacs-slack).
+;; Many thanks to its developers and contributors.
 
 ;;; Code:
 

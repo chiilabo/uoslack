@@ -126,3 +126,7 @@ Search within a channel and restoration of the last viewed channel or thread hav
 [Specification](docs/spec.md) · [Implementation plan](docs/implementation-plan.md) · [Running ERT](docs/connection-check.md#ローカルテスト) · [Development log](docs/dev-log.md) (Japanese)
 
 GitHub Releases are planned for development milestones. MELPA distribution is planned after the package is complete. [MIT License](LICENSE)
+
+## Acknowledgements
+
+uoslack was inspired by [emacs-slack](https://github.com/emacs-slack/emacs-slack). Many thanks to its developers and contributors.
